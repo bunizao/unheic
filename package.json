@@ -1,0 +1,26 @@
+{
+  "name": "unheic",
+  "version": "0.1.0",
+  "description": "Opens HEIC photos in the browser with the HEVC decoder the system already has. Also removes location and other metadata from photos and videos.",
+  "keywords": ["heic", "heif", "iphone", "jpeg", "webp", "convert", "exif", "gps", "metadata", "privacy"],
+  "repository": "github:bunizao/unheic",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./clean": { "types": "./dist/clean.d.ts", "default": "./dist/clean.js" }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "check": "tsc",
+    "test": "bun test",
+    "demo": "bun run build && bun demo/serve.ts",
+    "prepack": "bun run build"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.0",
+    "typescript": "^5.9.3"
+  }
+}

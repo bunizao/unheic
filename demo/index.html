@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Unheic</title>
+<style>
+  :root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
+  body { max-width: 640px; margin: 0 auto; padding: 48px 20px; }
+  h1 { font-size: 24px; margin: 0; }
+  p { margin: 8px 0 24px; color: color-mix(in srgb, currentColor 65%, transparent); }
+  label { display: grid; place-items: center; min-height: 140px; border-radius: 12px; background: color-mix(in srgb, currentColor 6%, transparent); cursor: pointer; }
+  label:focus-within, label.over { outline: 2px solid #3b82f6; }
+  input { position: absolute; opacity: 0; }
+  output { display: block; margin: 16px 0; min-height: 1.5em; }
+  img { max-width: 100%; border-radius: 12px; }
+</style>
+<h1>Unheic</h1>
+<p>Pick a HEIC photo. It is converted in this browser and never leaves it.</p>
+<label id="drop"><span>Choose or drop a photo</span><input type="file" accept="image/*,.heic,.heif,.hif"></label>
+<output></output>
+<a download="photo.jpg"><img alt=""></a>
+<script type="module">
+  import { convertHeic, isHeic } from './dist/index.js';
+  const [drop, input, output, img] = ['#drop', 'input', 'output', 'img'].map((name) => document.querySelector(name));
+  const take = async (file) => {
+    if (!file) return;
+    img.removeAttribute('src');
+    if (!await isHeic(file)) { output.textContent = 'Not a HEIC photo'; return; }
+    output.textContent = 'Converting';
+    const began = performance.now();
+    try {
+      const jpeg = await convertHeic(file);
+      img.src = img.parentElement.href = URL.createObjectURL(jpeg);
+      output.textContent = `Converted in ${((performance.now() - began) / 1000).toFixed(1)} s, ${(jpeg.size / 1e6).toFixed(1)} MB. Select the photo to save it.`;
+    } catch (error) { output.textContent = error.message; }
+  };
+  input.addEventListener('change', () => take(input.files[0]));
+  for (const name of ['dragover', 'dragleave', 'drop']) addEventListener(name, (event) => { event.preventDefault(); drop.classList.toggle('over', name === 'dragover'); if (name === 'drop') take(event.dataTransfer.files[0]); });
+</script>
+</html>
