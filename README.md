@@ -75,6 +75,8 @@ bun test
 bun run demo
 ```
 
+The package has no dependencies. For a development one: first look whether the platform or something already installed does it. Take the newest major version; if something holds it back, say what in `.github/dependabot.yml`. Say in the pull request what the package is for.
+
 ## License
 
 MIT. Unheic contains no HEVC decoder.
