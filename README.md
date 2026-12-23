@@ -28,10 +28,11 @@ The usual way is to ship [libheif](https://github.com/strukturag/libheif) as Web
 | --- | --- |
 | Firefox 162, Linux with FFmpeg | Tested |
 | Safari | Opens HEIC by itself |
-| Chrome and Edge, macOS, Windows, Android | Should work where HEVC video plays. Not tested yet |
+| Chrome 159, macOS | Tested |
+| Chrome and Edge, Windows and Android | Should work where HEVC video plays. Not tested yet |
 | Any browser without HEVC | `openHeic` and `convertHeic` reject. Ask for a JPEG |
 
-A 12-megapixel photo took about a second in Firefox. Rotated, mirrored and cropped photos, 10-bit photos and Display P3 colors are handled. Colors come out as sRGB.
+A 12-megapixel photo took half a second to a second in Chrome, and about a second in Firefox. Rotated, mirrored and cropped photos, 10-bit photos and Display P3 colors are handled. Colors come out as sRGB.
 
 If your page has a Content Security Policy, it needs `media-src blob:`.
 
