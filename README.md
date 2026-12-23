@@ -58,8 +58,8 @@ Removes location, time, device and the like from a photo or video without encodi
 | Kind | Removed | Kept |
 | --- | --- | --- |
 | JPEG, PNG, WebP, GIF | EXIF, XMP, IPTC, comments, times, pictures appended to the first | Orientation, color profile |
-| HEIC, AVIF | EXIF and XMP | Everything else, at the same place in the file |
-| MP4, MOV, M4A | Location, device, titles, times, and metadata tracks such as GoPro's GPS | Video and sound |
+| HEIC, AVIF | EXIF, XMP, the video of a motion photo, and what a phone's maker adds | The pictures, at the same place in the file |
+| MP4, MOV, M4A | Location, device, titles, times, metadata tracks such as GoPro's GPS, and boxes that only the camera's maker knows | Video and sound |
 
 - Other kinds, such as WebM, MP3, SVG and PDF, come back unchanged.
 - A damaged file makes it reject. Decide for yourself whether to refuse the file or encode it again.

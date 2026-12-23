@@ -1,6 +1,6 @@
 {
   "name": "unheic",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Opens HEIC photos in the browser with the HEVC decoder the system already has. Also removes location and other metadata from photos and videos.",
   "keywords": ["heic", "heif", "iphone", "jpeg", "webp", "convert", "exif", "gps", "metadata", "privacy"],
   "repository": "github:bunizao/unheic",
