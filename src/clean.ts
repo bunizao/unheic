@@ -197,11 +197,27 @@ const FREE = Uint8Array.of(0x66, 0x72, 0x65, 0x65);
 const emptied = ({ from, at, end }: Box): Over[] => [{ at: from + 4, size: 4, by: FREE }, { at, size: end - at }];
 const MOST = 256 * 1024 * 1024;
 
+/** What a picture or a film is shown by. Anything else beside it was put there by a camera or an app. */
+const SHOWN = /^(?:ftyp|styp|etyp|mini|meta|mdat|moov|moof|mfra|sidx|ssix|prft|emsg|pdin)$/u;
+/** What is not shown. At the end of the file nothing comes after it that would move, so there it is cut off. */
+function beside(all: Box[]): Over[] {
+  const last = all.map(({ kind }) => SHOWN.test(kind)).lastIndexOf(true);
+  if (last < 0) wrong();
+  const tail = all[last + 1];
+  return [
+    ...all.slice(0, last).filter(({ kind }) => !SHOWN.test(kind)).flatMap((box) => emptied(box)),
+    ...(tail ? [{ at: tail.from, size: all.at(-1)!.end - tail.from, by: new Uint8Array(0) }] : []),
+  ];
+}
+
 /** HEIC and AVIF: what is no picture has a name of its own among the parts. */
 async function inStill(file: Blob): Promise<Over[]> {
   const all = await outermost(file);
   const meta = all.find(({ kind }) => kind === 'meta');
-  const over = all.filter(({ kind }) => kind === 'uuid').flatMap((box) => emptied(box));
+  // A few seconds of film behind the photo, on Android phones, know where they were taken as well.
+  const over = beside(all);
+  // A picture that moves is described like a film.
+  over.push(...await inMoov(file, all));
   if (!meta) return over;
   if (meta.end - meta.at > MOST) wrong();
   const view = new DataView(await file.slice(meta.at, meta.end).arrayBuffer());
@@ -222,9 +238,15 @@ async function inStill(file: Blob): Promise<Over[]> {
 
 /** MP4 and MOV. */
 async function inFilm(file: Blob): Promise<Over[]> {
+  const all = await outermost(file);
+  return [...beside(all), ...all.filter(({ kind }) => kind === 'meta').flatMap((box) => emptied(box)), ...await inMoov(file, all)];
+}
+
+/** What a film says of itself and of its tracks. */
+const TOLD = /^(?:mvhd|trak|mvex|iods|cmov|rmra|pssh|ctab|clip)$/u;
+async function inMoov(file: Blob, all: Box[]): Promise<Over[]> {
   const over: Over[] = [];
-  for (const box of await outermost(file)) {
-    if (box.kind === 'uuid' || box.kind === 'meta' || box.kind === 'udta') over.push(...emptied(box));
+  for (const box of all) {
     if (box.kind !== 'moov') continue;
     if (box.end - box.at > MOST) wrong();
     const view = new DataView(await file.slice(box.at, box.end).arrayBuffer());
@@ -232,7 +254,8 @@ async function inFilm(file: Blob): Promise<Over[]> {
     /** When it was made and last changed. */
     const time = ({ at }: Box) => there([{ at: at + 4, size: view.getUint8(at) ? 16 : 8 }]);
     for (const one of boxesIn(view, 0, view.byteLength)) {
-      if (/^(?:udta|meta|uuid)$/u.test(one.kind)) there(emptied(one));
+      // Cameras in cars have boxes of their own here, such as one that lists where they drove.
+      if (!TOLD.test(one.kind)) there(emptied(one));
       if (one.kind === 'mvhd') time(one);
       if (one.kind !== 'trak') continue;
       const its = boxesIn(view, one.at, one.end);

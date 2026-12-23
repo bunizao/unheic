@@ -67,6 +67,27 @@ describe('what a camera wrote', () => {
     expect(text(await cleaned(whole))).toBe(text(whole).replace('SECRET', '\0'.repeat(6)));
   });
 
+  test('goes with the film behind a photo that moves', async () => {
+    const start = box('ftyp', letters('heic'), four(0), letters('mif1'));
+    const picture = box('mdat', letters('picture'));
+    const film = box('mpvd', box('ftyp', letters('mp42'), four(0)), box('moov', box('udta', letters('+48.8+2.3/'))));
+    expect(await cleaned(start, picture, film)).toEqual(joined(start, picture));
+    expect(await cleaned(start, picture, film, box('sefd', letters('SECRET')))).toEqual(joined(start, picture));
+    // With something shown behind it, nothing may move.
+    const between = await cleaned(start, film, picture);
+    expect(between).toHaveLength(start.length + film.length + picture.length);
+    expect(text(between)).not.toMatch(/48\.8|mpvd/u);
+    expect(text(between)).toEndWith(text(picture));
+  });
+
+  test('goes out of what a camera adds to a film for itself', async () => {
+    const start = box('ftyp', letters('mp42'), four(0));
+    const moov = box('moov', box('mvhd', four(0, 0, 0, 1000)), box('gps ', letters('SECRET')));
+    const bare = await cleaned(start, box('free', letters('GPS SECRET')), moov, box('mdat', letters('film')), box('skip', letters('SECRET')));
+    expect(text(bare)).not.toContain('SECRET');
+    expect(text(bare)).toEndWith('mdatfilm');
+  });
+
   test('is written over in a film, and so is a track that says where it went', async () => {
     const start = box('ftyp', letters('qt  '), four(0));
     const track = (kind: string, from: number, sizes: number[]) => box('trak',
